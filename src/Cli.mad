@@ -1,4 +1,5 @@
 import type { Flag } from "ensign/Flags"
+import type { Whim } from "whim"
 
 import type { ClownState } from "@/State"
 
@@ -16,6 +17,7 @@ import Declared from "ensign/Declared/Flags"
 import EPrint from "ensign/Declared/Print"
 import EFlags from "ensign/Flags"
 import Shroud from "shroud"
+import Whim from "whim"
 
 import ClownCar from "@/ClownCar"
 import _File from "@/File"
@@ -176,7 +178,7 @@ writeOut = (useColor, format, jsonPath, src, outSrc, outPath) => pipe(
 FAIL_CASE = "<show help, don't show this value>"
 export fillfull = Wish.fulfill(
   where {
-    SadClown(showHelp, useColor, bad) =>
+    SadClown(showHelp, useColor, _, bad) =>
       if (bad == FAIL_CASE) {
         IO.put(renderHelpDeets(showHelp, useColor, FLAGS))
       } else do {

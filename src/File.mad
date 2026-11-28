@@ -1,20 +1,28 @@
+import type { Whim } from "whim"
+
 import File from "File"
 import Fn from "Function"
 import String from "String"
 import Wish from "Wish"
 
+import Whim from "whim"
+
+import { SpiritClown } from "@/State"
 
 
-writer :: String -> String -> Wish String String
+
+writer :: String -> String -> Whim String
 export writer = (path) => pipe(
   File.write(path),
-  Wish.mapRej(Fn.always(`Unable to write to ${path}`)),
+  Wish.mapRej((_) => SpiritClown("File", `Unable to write to ${path}`)),
+  Whim.fromBreakableWish,
   map(Fn.always(`Wrote to ${path}`)),
 )
-write :: String -> Wish String String -> Wish String String
+write :: String -> Whim String -> Whim String
 export write = (path, x) => chain(writer(path))(x)
+createClownName :: String -> String
 export createClownName = (v) => String.replace("(.*)\\.clowncar", "$1.log.mad", v)
-writeDynamicName :: String -> Wish String String -> Wish String String
+writeDynamicName :: String -> Whim String -> Whim String
 export writeDynamicName = (src, x) => pipe(
   createClownName,
   write($, x),

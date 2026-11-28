@@ -10,6 +10,8 @@ import Wish from "Wish"
 
 import Interpreter from "utter/Controller"
 import State from "utter/State"
+import Whim from "whim"
+import Failure from "whim/Failure"
 
 import Log from "@/Log"
 
@@ -28,8 +30,25 @@ export STATES = {
   failure: "failure",
   success: "success",
 }
-// SadClown(showHelp, useColor, String)
-export type SadClown = SadClown(Boolean, Boolean, String)
+export type SadClown
+  = SadClown(
+    // showHelp
+    Boolean,
+    // useColor
+    Boolean,
+    // message
+    String,
+    // context
+    String,
+  )
+export SpiritClown = SadClown(false, true)
+clownFail = where {
+  SadClown(_, _, message, context) =>
+    Failure.Failure("clown-car", message, context)
+}
+instance Breakable SadClown {
+  breaks = clownFail
+}
 export alias ClownState = {
   active :: #[String, String],
   bases :: List #[String, String],
@@ -58,7 +77,7 @@ export INITIAL_STATE = {
   useColor: true,
   configured: false,
   processed: false,
-  results: Wish.bad(SadClown(true, true, "Unprocessed")),
+  results: Wish.bad(SadClown(true, true, "Unprocessed", "state")),
   snapshot: Nothing,
   showVersion: false,
   format: true,

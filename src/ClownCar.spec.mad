@@ -67,51 +67,76 @@ Study.report(
   ],
 )
 Study.report(
-  ClownCar.aggregateState({ active: "", bases: [] }, []),
+  ClownCar.aggregateState(INITIAL_STATE, 0),
   "aggregateState",
   [
-    #["", #[{ active: "", bases: [] }, ""]],
+    #["", #[{ ...INITIAL_STATE, active: #["", ""], bases: [] }, ""]],
     #[
       "yes:no",
-      #[{ active: "yesNo", bases: [#["yesNo", `Party.tagWithScope("yes", ["no"])`]] }, "yes:no"],
+      #[
+        {
+          ...INITIAL_STATE,
+          active: #["", "yesNo"],
+          bases: [#["yesNo", `Party.tagWithScope("yes", ["no"])`]],
+        },
+        "yes:no",
+      ],
     ],
-    #["barf", #[{ active: "barf", bases: [#["barf", `Party.tag("barf")`]] }, "barf"]],
-    #["// my comment", #[{ active: "", bases: [] }, ""]],
     #[
-      "steelcut = oats",
-      #[{ active: "", bases: [#["steelcut", `Party.tag("oats")`]] }, "steelcut = oats"],
+      "barf",
+      #[
+        { ...INITIAL_STATE, active: #["", "barf"], bases: [#["barf", `Party.tag("barf")`]] },
+        "barf",
+      ],
     ],
+    #["// my comment", #[{ ...INITIAL_STATE, active: #["", ""], bases: [] }, ""]],
+    #["steelcut = oats", #[{ ...INITIAL_STATE, active: #["steelcut", "oats"] }, "steelcut = oats"]],
     #[
       " - check",
-      #[{ active: "", bases: [#["check", `Party.tagWithScope("", ["check"])`]] }, "check"],
+      #[
+        {
+          ...INITIAL_STATE,
+          active: #["", ""],
+          bases: [#["check", `Party.tagWithScope("", ["check"])`]],
+        },
+        "check",
+      ],
     ],
-    #[
-      " - check = valid",
-      #[{ active: "", bases: [#["check", `Party.tagWithScope("", ["valid"])`]] }, "check = valid"],
-    ],
+    #[" - check = valid", #[{ ...INITIAL_STATE, active: #["check", "valid"] }, "check = valid"]],
     #[
       " - check = valid:hey:yah",
-      #[
-        { active: "", bases: [#["check", `Party.tagWithScope("valid", ["hey", "yah"])`]] },
-        "check = valid:hey:yah",
-      ],
+      #[{ ...INITIAL_STATE, active: #["check", "valid:hey:yah"] }, "check = valid:hey:yah"],
     ],
   ],
 )
 Study.report(
-  ClownCar.aggregateState({ active: "test", bases: [] }, []),
+  ClownCar.aggregateState({ ...INITIAL_STATE, active: #["", "test"], bases: [] }, 8),
   "aggregateState - active set",
   [
-    #["hello = yes", #[{ active: "", bases: [#["hello", `Party.tag("yes")`]] }, "hello = yes"]],
+    #[
+      "hello = yes",
+      #[
+        { ...INITIAL_STATE, active: #["", ""], bases: [#["hello", `Party.tag("yes")`]] },
+        "hello = yes",
+      ],
+    ],
     #[
       "barf",
-      #[{ active: "barf", bases: [#["barf", `Party.tagWithScope("test", ["barf"])`]] }, "barf"],
+      #[
+        {
+          ...INITIAL_STATE,
+          active: #["", "barf"],
+          bases: [#["barf", `Party.tagWithScope("test", ["barf"])`]],
+        },
+        "barf",
+      ],
     ],
     #[
       "yass:nooo",
       #[
         {
-          active: "yassNooo",
+          ...INITIAL_STATE,
+          active: #["", "yassNooo"],
           bases: [#["yassNooo", `Party.tagWithScope("test", ["yass", "nooo"])`]],
         },
         "yass:nooo",
@@ -119,19 +144,44 @@ Study.report(
     ],
     #[
       " - check",
-      #[{ active: "test", bases: [#["check", `Party.tagWithScope("test", ["check"])`]] }, "check"],
+      #[
+        {
+          ...INITIAL_STATE,
+          active: #["", "test"],
+          bases: [#["check", `Party.tagWithScope("test", ["check"])`]],
+        },
+        "check",
+      ],
     ],
-    #[" - =", #[{ active: "test", bases: [#["", `Party.tagWithScope("test", [""])`]] }, "="]],
-    #["//", #[{ active: "test", bases: [] }, ""]],
+    #[
+      " - =",
+      #[
+        {
+          ...INITIAL_STATE,
+          active: #["", "test"],
+          bases: [#["", `Party.tagWithScope("test", [""])`]],
+        },
+        "=",
+      ],
+    ],
+    #["//", #[{ ...INITIAL_STATE, active: #["", "test"], bases: [] }, ""]],
     #[
       " - hey =",
-      #[{ active: "test", bases: [#["hey", `Party.tagWithScope("test", [""])`]] }, "hey ="],
+      #[
+        {
+          ...INITIAL_STATE,
+          active: #["", "test"],
+          bases: [#["hey", `Party.tagWithScope("test", [""])`]],
+        },
+        "hey =",
+      ],
     ],
     #[
       " - person:place",
       #[
         {
-          active: "test",
+          ...INITIAL_STATE,
+          active: #["", "test"],
           bases: [#["personPlace", `Party.tagWithScope("test", ["person", "place"])`]],
         },
         "person:place",
@@ -140,14 +190,22 @@ Study.report(
     #[
       " - check = heck",
       #[
-        { active: "test", bases: [#["check", `Party.tagWithScope("test", ["heck"])`]] },
+        {
+          ...INITIAL_STATE,
+          active: #["", "test"],
+          bases: [#["check", `Party.tagWithScope("test", ["heck"])`]],
+        },
         "check = heck",
       ],
     ],
     #[
       " - check = heck:oobleck",
       #[
-        { active: "test", bases: [#["check", `Party.tagWithScope("heck", ["oobleck"])`]] },
+        {
+          ...INITIAL_STATE,
+          active: #["", "test"],
+          bases: [#["check", `Party.tagWithScope("heck", ["oobleck"])`]],
+        },
         "check = heck:oobleck",
       ],
     ],
@@ -155,18 +213,23 @@ Study.report(
 )
 Study.asyncReport(
   pipe(
-    map(ClownCar.stateToLines($, "test-file", "blah", [], INITIAL_STATE)),
+    map(ClownCar.stateToLines($, "test-file", [], INITIAL_STATE)),
     Wish.mapRej((_) => Test.Error("bad bad")),
   ),
   "stateToLines - no inputs",
   [
     #[
       madlibJson,
-      `/* ★★★ clown-car@0.1.2 ★★★
- * THIS FILE AUTOMATICALLY GENERATED FROM SOURCE: test-file
- */
+      `/*
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This file automatically generated by clowncar@1.0.0 (versioned by clown-car@2.0.0)
+clowncar -i test-file -o ThisFile.mad
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
 
 import Party from "PartyBus"
+import PartyJson from "PartyBus/Json"
+
 
 export tags = {
 
@@ -177,7 +240,7 @@ export env = {
 export tapped = {
 
 }`
-        ++ "\n",
+        ++ "\n\n",
     ],
   ],
 )
@@ -187,7 +250,6 @@ Study.asyncReport(
       ClownCar.stateToLines(
         $,
         "test-file",
-        "blah",
         [],
         { ...INITIAL_STATE, bases: [#["skib", "dib"], #["blib", "yib"]] },
       ),
@@ -198,11 +260,16 @@ Study.asyncReport(
   [
     #[
       madlibJson,
-      `/* ★★★ clown-car@0.1.2 ★★★
- * THIS FILE AUTOMATICALLY GENERATED FROM SOURCE: test-file
- */
+      `/*
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This file automatically generated by clowncar@1.0.0 (versioned by clown-car@2.0.0)
+clowncar -i test-file -o ThisFile.mad
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*/
 
 import Party from "PartyBus"
+import PartyJson from "PartyBus/Json"
+
 
 export tags = {
   skib: dib,
@@ -215,7 +282,9 @@ export env = {
 export tapped = {
   skib: Party.tap(env.skib),
   blib: Party.tap(env.blib),
-}`
+}
+  export jsonSkib = PartyJson.env(tags.skib)
+  export jsonBlib = PartyJson.env(tags.blib)`
         ++ "\n",
     ],
   ],
