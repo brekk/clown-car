@@ -23,6 +23,11 @@
       "description": "Study"
     },
     {
+      "minVersion": "0.0.1",
+      "url": "https://github.com/brekk/exam/archive/refs/tags/v0.0.1.zip",
+      "description": "exam"
+    },
+    {
       "minVersion": "1.0.0",
       "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.0.zip",
       "description": "PartyBus"
