@@ -42,12 +42,12 @@ export type SadClown
     String,
   )
 export SpiritClown = SadClown(false, true)
-clownFail = where {
+export failWith = where {
   SadClown(_, _, message, context) =>
     Failure.Failure("clown-car", message, context)
 }
 instance Breakable SadClown {
-  breaks = clownFail
+  breaks = failWith
 }
 export alias ClownState = {
   active :: #[String, String],
@@ -59,7 +59,7 @@ export alias ClownState = {
   madlibJsonPath :: String,
   output :: Maybe String,
   processed :: Boolean,
-  results :: Wish SadClown String,
+  results :: Whim String,
   showHelp :: Boolean,
   showVersion :: Boolean,
   snapshot :: Maybe (List String),
@@ -77,7 +77,7 @@ export INITIAL_STATE = {
   useColor: true,
   configured: false,
   processed: false,
-  results: Wish.bad(SadClown(true, true, "Unprocessed", "state")),
+  results: Whim.bad(breaks(SadClown(true, true, "Unprocessed", "state"))),
   snapshot: Nothing,
   showVersion: false,
   format: true,

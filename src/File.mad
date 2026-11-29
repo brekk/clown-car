@@ -18,12 +18,12 @@ export writer = (path) => pipe(
   Whim.fromBreakableWish,
   map(Fn.always(`Wrote to ${path}`)),
 )
-write :: String -> Whim String -> Whim String
-export write = (path, x) => chain(writer(path))(x)
+writeM :: String -> Whim String -> Whim String
+export writeM = (path, x) => chain(writer(path))(x)
 createClownName :: String -> String
 export createClownName = (v) => String.replace("(.*)\\.clowncar", "$1.log.mad", v)
 writeDynamicName :: String -> Whim String -> Whim String
 export writeDynamicName = (src, x) => pipe(
   createClownName,
-  write($, x),
+  writeM($, x),
 )(src)

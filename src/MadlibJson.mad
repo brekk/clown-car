@@ -1,17 +1,24 @@
+import type { MadlibDotJson } from "mad-at-json/MadlibDotJson"
+
 import File from "File"
 import Wish from "Wish"
 
-import MadlibJson from "mad-at-json/Parse/MadlibJson"
+import MadlibJson from "mad-at-json/MadlibDotJson"
+import Whim from "whim"
+
+import { SpiritClown } from "@/State"
 
 
 
+readAndParse :: String -> Whim MadlibDotJson
 export readAndParse = pipe(
   File.read,
-  Wish.mapRej((_) => "Unable to read from madlib.json file"),
+  Wish.mapRej((_) => SpiritClown("MadlibJson", "Unable to read from madlib.json file")),
   chain(
     pipe(
       MadlibJson.parse,
-      Wish.mapRej((_) => "Unable to parse madlib.json file"),
+      Wish.mapRej((_) => SpiritClown("MadlibJson", "Unable to parse madlib.json file")),
     ),
   ),
+  Whim.fromBreakableWish,
 )

@@ -1,0 +1,47 @@
+import type { Error } from "File"
+
+import type { Flag } from "ensign/Flags"
+import type { Whim } from "whim"
+
+import type { ClownState, SadClown } from "@/State"
+
+import { Left, Right } from "Either"
+import Either from "Either"
+import Fn from "Function"
+import IO from "IO"
+import List from "List"
+import { Just, isJust } from "Maybe"
+import Term from "Terminal"
+import Wish from "Wish"
+
+import Ensign from "ensign/Declared"
+import Declared from "ensign/Declared/Flags"
+import EPrint from "ensign/Declared/Print"
+import EFlags from "ensign/Flags"
+import Shroud from "shroud"
+import Whim from "whim"
+import { Failure } from "whim/Failure"
+
+import ClownCar from "@/ClownCar"
+import _File from "@/File"
+import MadlibJson from "@/MadlibJson"
+import { SadClown } from "@/State"
+import State from "@/State"
+import { VERSION } from "@/Version"
+
+
+
+ERROR_CHANNEL = "clown-car:error"
+instance Breakable Error {
+  breaks = pipe(
+    show,
+    Failure(ERROR_CHANNEL, "Prelude"),
+  )
+}
+format :: String -> Whim String
+export format = (outSrc) => pipe(
+  Shroud.cover("madlib"),
+  map(() => "Formatted " ++ outSrc),
+  Wish.mapRej((_) => SadClown(false, false, "Cli", "Can't find madlib")),
+  Whim.fromBreakableWish,
+)(["format", "--fix", "-i", outSrc])

@@ -1,7 +1,8 @@
 import type { Flag } from "ensign/Flags"
+import type { MadlibDotJson } from "mad-at-json/MadlibDotJson"
 import type { Whim } from "whim"
 
-import type { ClownState } from "@/State"
+import type { ClownState, SadClown } from "@/State"
 
 import { Left, Right } from "Either"
 import Either from "Either"
@@ -10,16 +11,16 @@ import IO from "IO"
 import List from "List"
 import { Just, isJust } from "Maybe"
 import Term from "Terminal"
-import Wish from "Wish"
 
 import Ensign from "ensign/Declared"
 import Declared from "ensign/Declared/Flags"
 import EPrint from "ensign/Declared/Print"
 import EFlags from "ensign/Flags"
-import Shroud from "shroud"
 import Whim from "whim"
+import { Failure } from "whim/Failure"
 
 import ClownCar from "@/ClownCar"
+import External from "@/External"
 import _File from "@/File"
 import MadlibJson from "@/MadlibJson"
 import { SadClown } from "@/State"
@@ -154,60 +155,71 @@ export captureTheFlag = (state, flag) => where(flag) {
     }
 
   EFlags.InvalidFlag =>
-    #[true, { ...state, failure: Just("Passed invalid flags") }]
+    #[
+      true,
+      { ...state, failure: Just("Passed invalid flags") },
+    // subwrite :: Boolean -> String -> String -> (String -> Whim String) -> MadlibDotJson -> Whim String
+    ]
 }
-rarifiedAir = (outSrc) => K(
-  pipe(
-    Shroud.cover("madlib"),
-    bimap(() => "Can't find madlib", () => "Written and formatted"),
-  )(["format", "--fix", "-i", outSrc]),
-)
-whenever = (k, gotta, go) => Fn.when(K(k), gotta)(go)
+subwrite = (format, src, outSrc, outPath, json) => pipe(
+  ClownCar.applySpiritGumWithRules($, src),
+  outPath,
+  chain(
+    (xx) => if (format) do {
+      r <- External.format(outSrc)
+      return Whim.good(r)
+    } else {
+      Whim.good(xx)
+    },
+  ),
+)(json)
+writeOut :: Boolean
+  -> Boolean
+  -> String
+  -> String
+  -> String
+  -> (Whim String -> Whim String)
+  -> Whim String
 writeOut = (useColor, format, jsonPath, src, outSrc, outPath) => pipe(
   MadlibJson.readAndParse,
-  Wish.mapRej(SadClown(false, useColor)),
-  chain(
-    (json) => pipe(
-      ClownCar.applySpiritGumWithRules(json),
-      outPath,
-      whenever(format, chain(rarifiedAir(outSrc))),
-      Wish.mapRej(SadClown(false, useColor)),
-    )(src),
-  ),
+  chain(subwrite(format, src, outSrc, outPath)),
 )(jsonPath)
+whenever = (k, gotta, go) => Fn.when(K(k), gotta)(go)
 FAIL_CASE = "<show help, don't show this value>"
-export fillfull = Wish.fulfill(
-  where {
-    SadClown(showHelp, useColor, _, bad) =>
-      if (bad == FAIL_CASE) {
-        IO.put(renderHelpDeets(showHelp, useColor, FLAGS))
-      } else do {
-        IO.putLine(bad)
-        IO.put(
-          renderHelpDeets(
-            // swap to a bad wish
-            false,
-            useColor,
-            FLAGS,
-          ),
-        )
-      }
-  },
-  (good) => {
-    IO.put(good)
-  },
-)
+export fillfull = (v) => {
+  showHelp = false
+  useColor = true
+  return Whim.fulfill(
+    where {
+      Failure(_, _, bad) =>
+        if (bad == FAIL_CASE) {
+          IO.put(renderHelpDeets(showHelp, useColor, FLAGS))
+        } else do {
+          IO.putLine(bad)
+          IO.put(renderHelpDeets(false, useColor, FLAGS))
+        }
+
+      _ =>
+        IO.put(renderHelpDeets(false, useColor, FLAGS))
+    },
+    (good) => {
+      IO.put(good)
+    },
+    v,
+  )
+}
 export consumeFlags = pipe(
   List.drop(1),
   parseArgs,
   map(processFlagState(State.INITIAL_STATE, captureTheFlag)),
 )
+handleFailCases :: ClownState -> ({} -> Whim String) -> Whim String
 handleFailCases = ({ useColor, showVersion, showHelp, madlibJsonPath, failure }, elsewhere) => if (
   showVersion
 ) {
-  Wish.good(VERSION)
+  Whim.good(VERSION)
 } else if (showHelp || isJust(failure)) {
-  Wish.bad(SadClown(showHelp, useColor, (failure ?? FAIL_CASE)))
+  Whim.bad(State.failWith(State.SpiritClown("Cli", (failure ?? FAIL_CASE))))
 } else {
   elsewhere()
 }
@@ -219,20 +231,21 @@ export applyClownCar = where {
       clownUnpack = writeOut(useColor, format, madlibJsonPath)
       return where(#[input, output]) {
         #[Just(src), Just(out)] =>
-          clownPack(K(clownUnpack(src, out, _File.write(out))))
+          clownPack(K(clownUnpack(src, out, _File.writeM(out))))
 
         #[Just(src), _] =>
           do {
             out2 = _File.createClownName(src)
-            return clownPack(K(clownUnpack(src, out2, _File.write(out2))))
+            return clownPack(K(clownUnpack(src, out2, _File.writeM(out2))))
           }
 
         _ =>
           clownPack(
             K(
               pipe(
-                SadClown(true, useColor),
-                Wish.bad,
+                SadClown(showHelp, useColor, "Cli"),
+                breaks,
+                Whim.bad,
               )(showHelp ? FAIL_CASE : "--input is required"),
             ),
           )
@@ -241,8 +254,9 @@ export applyClownCar = where {
 
   Left(why) =>
     pipe(
-      SadClown(false, true),
-      Wish.bad,
+      SadClown(false, true, "Cli"),
+      breaks,
+      Whim.bad,
     )(why)
 }
 export processArgs = pipe(

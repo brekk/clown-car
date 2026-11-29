@@ -18,9 +18,11 @@ import BodyTransformer from "spirit-gum/Rule/TransformerBody"
 import LineTransformer from "spirit-gum/Rule/TransformerLine"
 import Template from "spirit-gum/Template"
 import VFile from "spirit-gum/VFile"
+import Whim from "whim"
 
 import _List from "@/List"
 import Log from "@/Log"
+import { SadClown } from "@/State"
 import { INITIAL_STATE } from "@/State"
 import _String from "@/String"
 import { VERSION } from "@/Version"
@@ -266,11 +268,16 @@ captureFirstSnapshotForDebugging = Rule.bodyRule(
   [],
   [BodyTransformer.BodyStateTransformer(bodyStateAsSnapshot)],
 )
-applySpiritGumWithRules :: MadlibDotJson -> String -> Wish String String
+applySpiritGumWithRules :: MadlibDotJson -> String -> Whim String
 export applySpiritGumWithRules = (json, src) => pipe(
   VFile.fromPath(src, [captureFirstSnapshotForDebugging, convertClownCarByLine]),
-  Wish.mapRej(Fn.always("Unable to convert rules into spirit-gum vfile")),
+  Wish.mapRej(
+    pipe(
+      show,
+      SadClown(false, true, "ClownCar"),
+    ),
+  ),
+  Whim.fromBreakableWish,
   map(Log.env.coreRender("virtual file")),
   map(Template.renderWithConverter(map(Line.render), stateToLines(json))),
-  Wish.mapRej(Fn.always("Unable to render")),
 )(INITIAL_STATE)
