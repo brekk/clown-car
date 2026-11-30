@@ -1,0 +1,62 @@
+import { Just, Nothing } from "Maybe"
+import Test from "Test"
+
+import Exam from "exam"
+import { Version } from "mad-at-json/Version"
+import Failure from "whim/Failure"
+
+import MadlibJson from "@/MadlibJson"
+
+
+
+Exam.asyncReportWithHandler(
+  where {
+    _ =>
+      Test.Error("Barf")
+  },
+  pipe(
+    MadlibJson.readAndParse,
+    map((x) => ({ ...x, dependencies: Nothing, version: Version(100, 200, 300) })),
+  ),
+  "readAndParse",
+  [
+    #[
+      "./madlib.json",
+      {
+        bin: Just("src/Cli.mad"),
+        dependencies: Nothing,
+        hooks: Nothing,
+        importAliases: Just({{ ".": "src" }}),
+        madlibVersion: Nothing,
+        main: "src/ClownCar.mad",
+        name: "clown-car",
+        version: Version(100, 200, 300),
+      },
+    ],
+  ],
+)
+Exam.failable(
+  pipe(
+    MadlibJson.readAndParse,
+    map((x) => ({ ...x, dependencies: Nothing, version: Version(100, 200, 300) })),
+  ),
+  "readAndParse: invalid madlib.json path",
+  [
+    #[
+      "this is an invalid madlib.json path",
+      Failure.Failure("clown-car", "MadlibJson", "Unable to read from madlib.json file"),
+    ],
+  ],
+)
+Exam.failable(
+  pipe(
+    MadlibJson.readAndParse,
+  ),
+  "readAndParse: cannot read non madlib.json file",
+  [
+    #[
+      "./version.lock",
+      Failure.Failure("clown-car", "MadlibJson", "Unable to parse madlib.json file"),
+    ],
+  ],
+)
