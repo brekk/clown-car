@@ -42,27 +42,10 @@ clowncarMachine = Machine.create(
         // read flags
         Transition.createImmediate(
           STATES.configuration,
-          [
-            // announceWith(Just("🛸 auto configuration")),
-            REDUCERS.processConfiguration,
-            GUARDS.noFailure,
-          ],
+          [REDUCERS.processConfiguration, GUARDS.noFailure],
         ),
-        Transition.createImmediate(
-          STATES.success,
-          [
-            // announceWith(Just("SKKS")),
-            GUARDS.isConfigured,
-            GUARDS.noFailure,
-          ],
-        ),
-        Transition.createImmediate(
-          STATES.failure,
-          [
-            // announceWith(Just("BARFO")),
-            GUARDS.hasFailure,
-          ],
-        ),
+        Transition.createImmediate(STATES.success, [GUARDS.isConfigured, GUARDS.noFailure]),
+        Transition.createImmediate(STATES.failure, [GUARDS.hasFailure]),
       ],
     ),
     State.createFinal(STATES.failure),
